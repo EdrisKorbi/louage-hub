@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stations')}"></head>
+<body>
+<div class="top-stripe"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container page">
+    <p class="eyebrow">Where the queue starts</p>
+    <h1 class="mb-4">Stations</h1>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="station : ${stations}">
+            <a class="station-card d-block text-decoration-none text-reset" th:href="@{/stations/{id}(id=${station.id})}">
+                <div class="muted" th:text="${station.city}">Tunis</div>
+                <div class="fw-semibold" th:text="${station.name}">Bab Alioua</div>
+            </a>
+        </div>
+    </div>
+    <p class="muted mt-4" th:if="${stations.isEmpty()}">No stations yet.</p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

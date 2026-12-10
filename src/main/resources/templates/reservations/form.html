@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reserve a seat')}"></head>
+<body>
+<div class="top-stripe"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container page">
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}">Full.</div>
+
+    <p class="eyebrow">Reserve a seat</p>
+    <h1 class="mb-1">
+        <span th:text="${departure.originCity}">Tunis</span>
+        →
+        <span th:text="${departure.destinationCity}">Sousse</span>
+    </h1>
+    <p class="muted mb-4">
+        <span th:text="${departure.plateNumber}">184 TN 2345</span>
+        ·
+        <span th:text="${departure.driverName}">Mohamed Ben Ali</span>
+        ·
+        <span th:text="${departure.freeSeats()}">6</span> seats free
+    </p>
+
+    <div class="ticket" th:if="${departure.acceptingSeats()}">
+        <form th:action="@{/departures/{id}/reservations(id=${departure.id})}" th:object="${reservationForm}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="passengerName">Passenger name</label>
+                <input class="form-control" id="passengerName" th:field="*{passengerName}" maxlength="80">
+                <div class="field-error" th:if="${#fields.hasErrors('passengerName')}" th:errors="*{passengerName}">Enter a name</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="phone">Phone</label>
+                <input class="form-control" id="phone" th:field="*{phone}" inputmode="numeric" maxlength="8">
+                <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Use 8 digits</div>
+            </div>
+            <button class="btn btn-dark" type="submit">Reserve this seat</button>
+        </form>
+    </div>
+    <div class="ticket" th:unless="${departure.acceptingSeats()}">
+        This louage is not accepting seats. Its status is
+        <span th:text="${departure.status.label}">Full, boarding</span>.
+    </div>
+
+    <p class="mt-4 mb-0">
+        <a th:href="@{/routes/{id}(id=${departure.routeId})}">Back to the queue</a>
+    </p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

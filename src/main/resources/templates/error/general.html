@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="top-stripe"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container page">
+    <p class="eyebrow">Error</p>
+    <h1 class="mb-3">That did not work</h1>
+    <p th:text="${message} ?: 'Please go back and try again.'">Please go back and try again.</p>
+    <a th:href="@{/}">Back home</a>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

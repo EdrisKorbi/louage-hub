@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<div class="top-stripe"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container page">
+    <div class="ticket mb-5">
+        <p class="eyebrow">Shared taxis, Tunisia</p>
+        <h1 class="display-5 mb-3" th:text="${appName}">Louage Hub</h1>
+        <p class="lead mb-4" th:text="${tagline}">A louage leaves when it is full.</p>
+        <a class="btn btn-dark" th:href="@{/stations}">Browse stations</a>
+        <p class="muted mt-3 mb-0">
+            <span th:text="${stations.size()}">0</span> stations ·
+            <span th:text="${routeCount}">0</span> routes
+        </p>
+    </div>
+
+    <h2 class="h4 mb-3">How a departure works</h2>
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3 class="h6">Join the queue</h3>
+                <p class="mb-0 muted">A driver registers a vehicle on a route. It waits behind the louages already there.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3 class="h6">Watch the seats</h3>
+                <p class="mb-0 muted">Passengers see each vehicle's place in line and how many seats are left.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3 class="h6">Full means boarding</h3>
+                <p class="mb-0 muted">The last reservation moves that louage from waiting to boarding. The driver then confirms the departure.</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h4 mb-3">Stations</h2>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="station : ${stations}">
+            <a class="station-card d-block text-decoration-none text-reset" th:href="@{/stations/{id}(id=${station.id})}">
+                <div class="muted" th:text="${station.city}">Tunis</div>
+                <div class="fw-semibold" th:text="${station.name}">Bab Alioua</div>
+            </a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${route.origin.city + ' to ' + route.destination.city})}"></head>
+<body>
+<div class="top-stripe"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container page">
+    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}">Saved.</div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}">Something failed.</div>
+
+    <p class="eyebrow">Queue</p>
+    <h1 class="mb-1">
+        <span th:text="${route.origin.city}">Tunis</span>
+        →
+        <span th:text="${route.destination.city}">Sousse</span>
+    </h1>
+    <p class="muted mb-4">
+        <span th:text="${route.origin.name}">Bab Alioua</span>
+        ·
+        <span th:text="${#numbers.formatDecimal(route.price, 1, 3)} + ' TND'">14.000 TND</span>
+        · position 1 leaves next
+    </p>
+
+    <div th:if="${queue.isEmpty()}" class="ticket">
+        No louage is waiting on this route.
+    </div>
+
+    <div class="table-responsive" th:unless="${queue.isEmpty()}">
+        <table class="table queue-table align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Position</th>
+                <th>Vehicle</th>
+                <th>Driver</th>
+                <th>Seats</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entry : ${queue}">
+                <td>
+                    <span th:text="${entry.position}">1</span>
+                    <span class="next-flag" th:if="${entry.position == 1}">Next</span>
+                </td>
+                <td th:text="${entry.plateNumber}">184 TN 2345</td>
+                <td th:text="${entry.driverName}">Mohamed Ben Ali</td>
+                <td>
+                    <span th:text="${entry.confirmedSeats}">2</span>
+                    of
+                    <span th:text="${entry.seatCapacity}">8</span>
+                    ·
+                    <span th:text="${entry.seatCapacity - entry.confirmedSeats}">6</span>
+                    free
+                </td>
+                <td th:text="${entry.status.label}"
+                    th:classappend="${entry.status.name() == 'BOARDING'} ? 'status-boarding' : 'status-queued'">Waiting</td>
+                <td th:text="${#temporals.format(entry.joinedAt, 'HH:mm')}">14:10</td>
+                <td class="text-nowrap">
+                    <a th:if="${entry.status.name() == 'QUEUED' and entry.seatCapacity > entry.confirmedSeats}"
+                       th:href="@{/departures/{id}/reserve(id=${entry.departureId})}">Reserve</a>
+                    <form th:if="${entry.status.name() == 'BOARDING'}" class="d-inline"
+                          th:action="@{/departures/{id}/confirm(id=${entry.departureId})}" method="post">
+                        <button class="btn btn-dark btn-sm" type="submit">Confirm departure</button>
+                    </form>
+                    <form class="d-inline" th:action="@{/departures/{id}/cancel(id=${entry.departureId})}" method="post">
+                        <button class="btn btn-outline-dark btn-sm" type="submit">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section class="ticket mt-4">
+        <h2 class="h5 ticket-title">Join this queue</h2>
+        <p class="muted">A vehicle can wait on only one route at a time. It starts at the back of the line.</p>
+        <p th:if="${availableVehicles.isEmpty()}" class="mb-0">No vehicle is free to join a queue.</p>
+        <form th:unless="${availableVehicles.isEmpty()}" th:action="@{/routes/{id}/departures(id=${route.id})}"
+              th:object="${joinQueueForm}" method="post" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label" for="vehicleId">Vehicle</label>
+                <select class="form-select" id="vehicleId" th:field="*{vehicleId}">
+                    <option value="">Choose a vehicle</option>
+                    <option th:each="vehicle : ${availableVehicles}" th:value="${vehicle.id}"
+                            th:text="${vehicle.plateNumber + ' · ' + vehicle.driverName}">184 TN 2345</option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('vehicleId')}" th:errors="*{vehicleId}">Choose a vehicle</div>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-dark" type="submit">Join the queue</button>
+            </div>
+        </form>
+    </section>
+
+    <p class="mt-4 mb-0">
+        <a th:href="@{/stations/{id}(id=${route.origin.id})}">Back to <span th:text="${route.origin.name}">station</span></a>
+    </p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

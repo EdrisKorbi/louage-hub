@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${station.name})}"></head>
+<body>
+<div class="top-stripe"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container page">
+    <p class="eyebrow" th:text="${station.city}">Tunis</p>
+    <h1 class="mb-1" th:text="${station.name}">Bab Alioua</h1>
+    <p class="muted mb-4">Routes leaving this station</p>
+
+    <div th:if="${routes.isEmpty()}" class="ticket">
+        No louage leaves from this station yet.
+    </div>
+
+    <a class="route-row" th:each="route : ${routes}" th:href="@{/routes/{id}(id=${route.id})}">
+        <span>
+            <span class="fw-semibold" th:text="${route.destination.city}">Sousse</span>
+            <span class="muted" th:text="' · ' + ${route.destination.name}"> · Sousse station</span>
+        </span>
+        <span th:text="${#numbers.formatDecimal(route.price, 1, 3)} + ' TND'">14.000 TND</span>
+    </a>
+
+    <p class="mt-4 mb-0"><a th:href="@{/stations}">All stations</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
